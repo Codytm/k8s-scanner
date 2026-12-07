@@ -1,0 +1,62 @@
+note: this document is not a Kubernetes resource
+items:
+  - scratch
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good
+  namespace: demo
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: api
+          image: example.com/api:1.2.3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+          livenessProbe:
+            httpGet: {path: /live, port: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad
+  namespace: demo
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: api
+          image: nginx:latest
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+          livenessProbe:
+            httpGet: {path: /live, port: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: demo
+  namespace: demo
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

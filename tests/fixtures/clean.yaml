@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: demo
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: api
+          image: example.com/api:1.2.3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+          livenessProbe:
+            httpGet: {path: /live, port: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+          env:
+            - name: LOG_LEVEL
+              value: info
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef: {name: api, key: token}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api
+  namespace: demo
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

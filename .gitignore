@@ -1,0 +1,36 @@
+# Python build and test output
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Local secrets and credentials.
+# Test fixtures under tests/fixtures/ use fake values on purpose and stay tracked.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kubeconfig
+kubeconfig
+.kube/
+credentials.json
+service-account.json
+*-credentials.json
+secrets/
+*.tfvars
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

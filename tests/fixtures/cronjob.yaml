@@ -1,0 +1,34 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sweep
+  namespace: jobs
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: sweep
+              image: example.com/sweep:1.0.0
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: 100m, memory: 128Mi}
+              readinessProbe:
+                httpGet: {path: /ready, port: 8080}
+              securityContext:
+                allowPrivilegeEscalation: false
+                privileged: false
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: jobs
+  namespace: jobs
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

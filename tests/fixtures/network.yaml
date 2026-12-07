@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alpha-a
+  namespace: alpha
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: app
+          image: example.com/app:1.2.3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            tcpSocket: {port: 80}
+          livenessProbe:
+            tcpSocket: {port: 80}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alpha-b
+  namespace: alpha
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: app
+          image: example.com/app:1.2.3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            tcpSocket: {port: 80}
+          livenessProbe:
+            tcpSocket: {port: 80}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beta-api
+  namespace: beta
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: app
+          image: example.com/app:1.2.3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            tcpSocket: {port: 80}
+          livenessProbe:
+            tcpSocket: {port: 80}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plain
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: app
+          image: example.com/app:1.2.3
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 200m, memory: 256Mi}
+          readinessProbe:
+            tcpSocket: {port: 80}
+          livenessProbe:
+            tcpSocket: {port: 80}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: beta
+  namespace: beta
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
